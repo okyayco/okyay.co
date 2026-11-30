@@ -23,7 +23,9 @@ Alan boş bırakılırsa o iletişim butonu hiç oluşturulmaz. Dış bağlantı
 
 ## Yeni site bildirimi formu
 
-- Geçerli e-posta yazıldığında Kaydet etkinleşir. Gönderim, Cloudflare Turnstile insan doğrulaması tamamlanmadan yapılmaz. Doğrulamadan sonra sayfa `/api/subscribe` adresine istek gönderir; bu adres bu klasördeki `functions/api/subscribe.js` Pages Function’idir.
+- Geçerli e-posta yazıldığında Kaydet etkinleşir. Gönderim, Cloudflare Turnstile insan doğrulaması tamamlanmadan yapılmaz. Doğrulamadan sonra sayfa `/api/subscribe` adresine istek gönderir. Vercel dağıtımında bu adres kökteki `api/subscribe.js` fonksiyonudur; Cloudflare Pages dağıtımında `functions/api/subscribe.js` kullanılır.
+- Bu form girilen e-postayı Telegram botuna bildirir; doğrudan bir e-posta kutusuna e-posta göndermez ve veritabanına kaydetmez.
+- **Vercel kurulumu (bu alan adı şu an Vercel’de sunuluyor):** GitHub deposunun kökünde bulunan `api/subscribe.js` fonksiyonu `/api/subscribe` adresini sağlar. Vercel Dashboard > proje > Settings > Environment Variables bölümünde Production ortamı için `TURNSTILE_SECRET_KEY`, `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` değerlerini ekleyin. İlk iki değer gizli anahtardır; sohbet veya kaynak koduna koymayın. Değişkenleri ekledikten sonra yeni dağıtım oluşturun.
 - Cloudflare Pages projesini Git ile bağlayın ve proje kök dizini olarak `cok-yakinda` klasörünü seçin. Build komutunu boş, çıktı klasörünü `.` bırakın. Pages Functions, proje kökündeki `functions/` dizininden `/api/subscribe` rotasını üretir. Sadece statik dosya yükleyen sunucularda Telegram form endpoint’i çalışmaz.
 - Cloudflare hesabında `okyay.co` için oluşturulmuş Turnstile widget’ının genel site key’i `js/config.js` içine bağlanmıştır. Widget ayarlarında `okyay.co` hostname’inin izinli olduğunu doğrulayın; önizleme adresinde deneyecekseniz onu da ekleyin. Widget/site key yenilenirse yeni genel anahtarı bu config alanında güncelleyin. Secret key’i koda koymayın.
 - Cloudflare Dashboard > Workers & Pages > Pages projeniz > Settings > Variables and Secrets bölümünde şu değerleri **secret** olarak tanımlayın: `TURNSTILE_SECRET_KEY` (Turnstile gizli anahtarı), `TELEGRAM_BOT_TOKEN` (BotFather’dan alınan token), `TELEGRAM_CHAT_ID` (bildirim alacak özel sohbet/grup kimliği). Secret değerleri yalnızca sunucu fonksiyonunda kullanılır.
@@ -43,7 +45,8 @@ Klasörü bir statik sunucuyla açın; örneğin VS Code Live Server, `python -m
 ## Yayınlama
 
 - **Cloudflare Pages:** Form ve Telegram entegrasyonu için yukarıdaki Git/Pages kurulumu gerekir. `_headers` güvenlik başlıklarını tanımlar.
-- **Netlify / Vercel / diğer statik barındırma:** Statik sayfa yayınlanır; bu Cloudflare Pages Function çalışmayacağı için form kayıt göndermez. Telegram entegrasyonunu bu platforma ayrıca sunucu fonksiyonu olarak uyarlamak gerekir. `vercel.json` başlıkları Vercel içindir.
+- **Vercel:** Kök `api/subscribe.js` Telegram fonksiyonu çalışır; yukarıdaki Environment Variables değişkenleri eklenmelidir. `vercel.json` güvenlik başlıklarını tanımlar.
+- **Netlify / diğer statik barındırma:** Cloudflare Pages veya Vercel fonksiyonları çalışmayacağından Telegram entegrasyonu o platforma ayrıca uyarlanmalıdır.
 - **Diğer statik sunucular:** `index.html` dosyasını kök sayfa, `404.html` dosyasını hata sayfası yapın. `_headers` dosyasındaki başlıkları sunucu ayarlarına taşıyın.
 - Alan adının HTTPS kullandığını doğrulayın. HSTS başlığını HTTPS etkin değilken göndermeyin.
 - Yayından önce `https://okyay.co/` canonical, sitemap ve sosyal görsel adreslerinin yayın alan adıyla eşleştiğini kontrol edin.

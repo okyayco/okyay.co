@@ -121,6 +121,11 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email.value.trim(), turnstileToken, website: honeypot.value })
         });
+        if (response.status === 503) {
+          status.textContent = "Bildirim altyapısı henüz tamamlanmadı. Lütfen daha sonra yeniden deneyin.";
+          email.disabled = false;
+          return;
+        }
         if (!response.ok) throw new Error("Notification request failed");
         form.reset();
         isSubmitted = true;
